@@ -272,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.innerHTML = originalBtnHTML;
       };
 
-      fetch("http://localhost:5000/login", {
+      fetch("https://student-result-system-production-a97f.up.railway.app", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ usn, department: dept, semester: sem }),
@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Fetch results
-  fetch(`http://localhost:5000/student-result/${student_id}`)
+  fetch(`https://student-result-system-production-a97f.up.railway.app/student-result/${student_id}`)
     .then((res) => res.json())
     .then((data) => {
       if (!data.data || data.data.length === 0) {
