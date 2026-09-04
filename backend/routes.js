@@ -58,43 +58,35 @@ router.post("/login", (req, res) => {
 
 // ================= GET STUDENT RESULT =================
 
+// GET STUDENT RESULT
 router.get("/student-result/:id", (req, res) => {
-
   const student_id = req.params.id;
 
   const query = `
     SELECT
-      Courses.course_code,
-      Courses.course_name,
-      Courses.credits,
-      Results.marks_obtained,
-      Results.grade,
-      Results.result_date,
-      Results.remarks
-
-    FROM Results
-
-    JOIN Courses
-    ON Results.course_id = Courses.course_id
-
-    WHERE Results.student_id = ?
+      courses.course_code,
+      courses.course_name,
+      courses.credits,
+      results.marks_obtained,
+      results.grade,
+      results.result_date,
+      results.remarks
+    FROM results
+    JOIN courses
+    ON results.course_id = courses.course_id
+    WHERE results.student_id = ?
   `;
 
   db.query(query, [student_id], (err, result) => {
-
     if (err) {
-
       console.log("Result error:", err);
-
       return res.status(500).json({
         success: false,
         message: "Error fetching results"
       });
-
     }
 
     let total = 0;
-
     result.forEach(r => {
       total += r.marks_obtained;
     });
@@ -105,15 +97,11 @@ router.get("/student-result/:id", (req, res) => {
         : 0;
 
     res.json({
-
       success: true,
       data: result,
       percentage: percentage.toFixed(2)
-
     });
-
   });
-
 });
 
 
