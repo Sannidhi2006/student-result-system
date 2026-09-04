@@ -5,71 +5,54 @@ const db = require("./db");
 
 // ================= LOGIN =================
 
+// LOGIN
 router.post("/login", (req, res) => {
-
   console.log("Login data received:", req.body);
 
   const { usn, department, semester } = req.body;
 
   const query = `
     SELECT
-      Students.student_id,
-      Students.name,
-      Students.usn,
-      Departments.dept_name,
-      Students.semester
-
-    FROM Students
-
-    JOIN Departments
-    ON Students.dept_id = Departments.dept_id
-
-    WHERE LOWER(Students.usn) = LOWER(?)
-    AND LOWER(Departments.dept_name) = LOWER(?)
-    AND Students.semester = ?
+      students.student_id,
+      students.name,
+      students.usn,
+      departments.dept_name,
+      students.semester
+    FROM students
+    JOIN departments
+    ON students.dept_id = departments.dept_id
+    WHERE LOWER(students.usn) = LOWER(?)
+    AND LOWER(departments.dept_name) = LOWER(?)
+    AND students.semester = ?
   `;
 
-  db.query(
-    query,
-    [usn, department, semester],
-    (err, result) => {
-
-      if (err) {
-
-        console.log("Database error:", err);
-
-        return res.status(500).json({
-          success: false,
-          message: "Database error"
-        });
-
-      }
-
-      console.log("Login result:", result);
-
-      if (result.length === 0) {
-
-        return res.json({
-          success: false,
-          message: "Invalid details"
-        });
-
-      }
-
-      res.json({
-
-        success: true,
-        student_id: result[0].student_id,
-        name: result[0].name,
-        usn: result[0].usn,
-        department: result[0].dept_name,
-        semester: result[0].semester
-
+  db.query(query, [usn, department, semester], (err, result) => {
+    if (err) {
+      console.log("Database error:", err);
+      return res.status(500).json({
+        success: false,
+        message: "Database error"
       });
-
     }
-  );
 
+    console.log("Login result:", result);
+
+    if (result.length === 0) {
+      return res.json({
+        success: false,
+        message: "Invalid details"
+      });
+    }
+
+    res.json({
+      success: true,
+      student_id: result[0].student_id,
+      name: result[0].name,
+      usn: result[0].usn,
+      department: result[0].dept_name,
+      semester: result[0].semester
+    });
+  });
 });
 
 
