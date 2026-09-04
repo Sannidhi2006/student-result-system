@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Dashboard — BMSIT&M</title>
+  <meta name="description" content="Student semester performance and official grade sheet dashboard.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body class="dashboard-page">
+
+  <!-- Top Page Loader Bar -->
+  <div id="page-loader"></div>
+
+  <!-- Ambient Light Effects -->
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-navbar">
+    <div class="nav-brand">
+      <div class="nav-crest">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div class="nav-brand-text">
+        <h2>BMS Institute of Technology &amp; Management</h2>
+        <p>Office of the Controller of Examinations</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>Verified Session</span>
+      </div>
+
+      <button id="downloadBtn" class="btn-icon-text btn-outline-gold" title="Print or Save PDF">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>Print Grade Card</span>
+      </button>
+
+      <button id="logoutBtn" class="btn-icon-text btn-outline-danger" title="Sign out">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dashboard Main Layout -->
+  <main class="dashboard-container">
+
+    <!-- Student Hero Profile Banner -->
+    <section class="glass-card student-banner">
+      <div class="student-identity">
+        <div class="student-avatar" id="studentAvatar">S</div>
+        <div class="student-meta">
+          <h2>
+            <span id="studentName">Student Name</span>
+            <span class="status-chip">Active Enrolled</span>
+          </h2>
+          <div class="student-chips">
+            <div class="chip">
+              <span>USN:</span>
+              <strong id="studentUSN">---</strong>
+            </div>
+            <div class="chip">
+              <span>Dept:</span>
+              <strong id="studentDept">---</strong>
+            </div>
+            <div class="chip">
+              <span>Semester:</span>
+              <strong id="studentSem">---</strong>
+            </div>
+            <div class="chip">
+              <span>Scheme:</span>
+              <strong>2022 CBCS</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-action-group">
+        <!-- GPA Ring Visual -->
+        <div class="gpa-ring-wrapper">
+          <svg class="gpa-ring-svg" width="84" height="84" viewBox="0 0 84 84">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e5c05d"/>
+                <stop offset="100%" stop-color="#f7e096"/>
+              </linearGradient>
+            </defs>
+            <circle class="gpa-ring-bg" cx="42" cy="42" r="36"></circle>
+            <circle class="gpa-ring-progress excellent" id="gpaRing" cx="42" cy="42" r="36"
+              stroke-dasharray="0 226"></circle>
+          </svg>
+        </div>
+
+        <div class="chip" style="background: rgba(229,192,93,0.1); border-color: rgba(229,192,93,0.3);">
+          <span>Status:</span>
+          <strong style="color: var(--accent-gold-light);">OFFICIAL GAZETTE</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Performance Indicator Cards -->
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-title">Total Courses</span>
+          <div class="stat-icon purple">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value" id="totalSubjects">—</div>
+        <div class="stat-subtext">Registered semester units</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-title">Passed</span>
+          <div class="stat-icon green">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value" id="passedSubjects" style="color:#34d399;">—</div>
+        <div class="stat-subtext">Courses cleared</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-title">Arrears / Backlogs</span>
+          <div class="stat-icon rose">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value" id="failedSubjects" style="color:#fb7185;">—</div>
+        <div class="stat-subtext">Courses to re-attempt</div>
+      </div>
+
+      <div class="stat-card" style="border-color:rgba(229,192,93,0.3);">
+        <div class="stat-card-top">
+          <span class="stat-card-title">Semester SGPA</span>
+          <div class="stat-icon gold">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value" id="gpa" style="color:var(--accent-gold-light);">—</div>
+        <div class="stat-subtext">Calculated on 10.0 scale</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-title">Aggregate %</span>
+          <div class="stat-icon cyan">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+              <circle cx="6.5" cy="6.5" r="2.5"></circle>
+              <circle cx="17.5" cy="17.5" r="2.5"></circle>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value" id="percentage" style="color:#38bdf8;">—</div>
+        <div class="stat-subtext">Total marks percentage</div>
+      </div>
+
+    </section>
+
+    <!-- Result Summary Strip -->
+    <div class="result-summary-card" id="resultSummaryCard" style="display:none;">
+      <div>
+        <div class="result-summary-label">Total Marks Obtained</div>
+        <div class="result-summary-val" id="totalMarksDisplay">0</div>
+      </div>
+      <div class="result-summary-divider"></div>
+      <div>
+        <div class="result-summary-label">Maximum Marks</div>
+        <div class="result-summary-val" id="maxMarksDisplay">0</div>
+      </div>
+      <div class="result-summary-divider"></div>
+      <div>
+        <div class="result-summary-label">Total Credits</div>
+        <div class="result-summary-val" id="totalCreditsDisplay">0</div>
+      </div>
+      <div class="result-summary-divider"></div>
+      <div>
+        <div class="result-summary-label">Credits Earned</div>
+        <div class="result-summary-val" id="creditsEarnedDisplay">0</div>
+      </div>
+      <div>
+        <span class="overall-result-badge pass" id="overallResultBadge">RESULT PASS</span>
+      </div>
+    </div>
+
+    <!-- Semester Course Results Table Section -->
+    <section class="glass-card results-section">
+      <div class="section-header">
+        <h3>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span>Semester Course Breakdown &amp; Performance</span>
+        </h3>
+
+        <div class="table-search-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="courseSearch" placeholder="Search course code or name…">
+        </div>
+      </div>
+
+      <div class="table-responsive-wrapper">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Course Code</th>
+              <th>Course Name</th>
+              <th style="text-align:center;">Credits</th>
+              <th style="text-align:center;">Marks / 100</th>
+              <th style="min-width:140px;">Performance</th>
+              <th style="text-align:center;">Grade</th>
+              <th style="text-align:center;">Status</th>
+              <th style="text-align:right;">Declared On</th>
+            </tr>
+          </thead>
+          <tbody id="resultTable">
+            <tr>
+              <td colspan="8" style="text-align:center; padding:40px; color:var(--text-muted);">
+                <div class="skeleton-box" style="height:44px;width:100%;margin-bottom:10px;border-radius:8px;"></div>
+                <div class="skeleton-box" style="height:44px;width:100%;margin-bottom:10px;border-radius:8px;"></div>
+                <div class="skeleton-box" style="height:44px;width:100%;border-radius:8px;"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- =========================================================
+     PRINT-ONLY GRADE CARD
+     ========================================================= -->
+
+<div id="printGradeCard" class="print-grade-card">
+
+  <!-- COLLEGE HEADER -->
+  <div class="print-college-header">
+
+    
+
+    <div class="print-college-text">
+      <h1>BMS INSTITUTE OF TECHNOLOGY & MANAGEMENT</h1>
+      <p>Autonomous Institution Affiliated to VTU, Belagavi</p>
+      
+    </div>
+
+   
+
+  </div>
+
+  <div class="print-blue-line"></div>
+
+  <!-- TITLE -->
+  <div class="print-title">
+    SEMESTER GRADE CARD
+  </div>
+
+
+  <!-- STUDENT DETAILS -->
+  <div class="print-student-box">
+
+    <div class="print-avatar" id="printAvatar">
+      S
+    </div>
+
+    <div class="print-student-content">
+
+      <div class="print-student-name-row">
+        <span id="printName">Student Name</span>
+        <span class="print-active">ACTIVE ENROLLED</span>
+      </div>
+
+      <div class="print-student-details">
+
+        <div>
+          <span>USN</span>
+          <b id="printUSN">---</b>
+        </div>
+
+        <div>
+          <span>Department</span>
+          <b id="printDepartment">---</b>
+        </div>
+
+        <div>
+          <span>Semester</span>
+          <b id="printSemester">---</b>
+        </div>
+
+        <div>
+          <span>Scheme</span>
+          <b>2022 CBCS</b>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- STAT CARDS -->
+  <div class="print-stat-grid">
+
+    <div class="print-stat-card">
+      <div class="print-stat-icon purple">▣</div>
+      <div>
+        <small>TOTAL COURSES</small>
+        <strong id="printTotalCourses">0</strong>
+        <em>Registered semester units</em>
+      </div>
+    </div>
+
+    <div class="print-stat-card">
+      <div class="print-stat-icon green">✓</div>
+      <div>
+        <small>PASSED</small>
+        <strong id="printPassed">0</strong>
+        <em>Courses cleared</em>
+      </div>
+    </div>
+
+    <div class="print-stat-card">
+      <div class="print-stat-icon red">×</div>
+      <div>
+        <small>ARREARS / BACKLOGS</small>
+        <strong id="printBacklogs">0</strong>
+        <em>Courses to re-attempt</em>
+      </div>
+    </div>
+
+    <div class="print-stat-card">
+      <div class="print-stat-icon gold">★</div>
+      <div>
+        <small>SEMESTER SGPA</small>
+        <strong id="printSGPA">0.00</strong>
+        <em>Calculated on 10.0 scale</em>
+      </div>
+    </div>
+
+    <div class="print-stat-card">
+      <div class="print-stat-icon blue">%</div>
+      <div>
+        <small>AGGREGATE %</small>
+        <strong id="printPercentage">0.00%</strong>
+        <em>Total marks percentage</em>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- MARKS SUMMARY -->
+  <div class="print-marks-summary">
+
+    <div>
+      <small>TOTAL MARKS OBTAINED</small>
+      <strong id="printTotalMarks">0 / 0</strong>
+    </div>
+
+    <div>
+      <small>MAXIMUM MARKS</small>
+      <strong id="printMaxMarks">0</strong>
+    </div>
+
+    <div>
+      <small>TOTAL CREDITS</small>
+      <strong id="printTotalCredits">0</strong>
+    </div>
+
+    <div>
+      <small>CREDITS EARNED</small>
+      <strong id="printCreditsEarned">0</strong>
+    </div>
+
+    <div>
+      <small>RESULT</small>
+      <b id="printResult" class="print-pass">PASS</b>
+    </div>
+
+  </div>
+
+
+  <!-- COURSE BREAKDOWN -->
+  <div class="print-course-section">
+
+    <div class="print-section-title">
+      <span>▣</span>
+      SEMESTER COURSE BREAKDOWN & PERFORMANCE
+    </div>
+
+    <table class="print-course-table">
+
+      <thead>
+        <tr>
+          <th>COURSE CODE</th>
+          <th>COURSE NAME</th>
+          <th>CREDITS</th>
+          <th>MARKS OBTAINED<br>/ 100</th>
+          <th>GRADE</th>
+          <th>GRADE POINT<br>(GP)</th>
+        </tr>
+      </thead>
+
+      <tbody id="printCourseTable">
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- SIGNATURES -->
+  <div class="print-signatures">
+
+    <div>
+      <span id="printDeclarationDate">Date of Result Declaration</span>
+    </div>
+
+    <div class="print-signature-center">
+      <div class="signature-space"></div>
+      <strong>Controller of Examinations</strong>
+      <span>BMSIT&M</span>
+    </div>
+
+    <div>
+      <span>Academic Year</span>
+      <strong id="printAcademicYear">2024 - 2025</strong>
+    </div>
+
+  </div>
+
+
+  <!-- GRADING SYSTEM -->
+  <div class="print-grading-box">
+
+    <div class="print-grading-title">
+      GRADING SYSTEM (CBCS)
+    </div>
+
+    <div class="print-grading-row">
+
+      <div>
+        <b>O</b>
+        <span>(Outstanding)</span>
+        <strong>10</strong>
+      </div>
+
+      <div>
+        <b>A+</b>
+        <span>(Excellent)</span>
+        <strong>9</strong>
+      </div>
+
+      <div>
+        <b>A</b>
+        <span>(Very Good)</span>
+        <strong>8</strong>
+      </div>
+
+      <div>
+        <b>B</b>
+        <span>(Good)</span>
+        <strong>7</strong>
+      </div>
+
+      <div>
+        <b>C</b>
+        <span>(Average)</span>
+        <strong>6</strong>
+      </div>
+
+      <div>
+        <b>P</b>
+        <span>(Pass)</span>
+        <strong>5</strong>
+      </div>
+
+      <div>
+        <b>F</b>
+        <span>(Fail)</span>
+        <strong>0</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="print-note">
+    Note: This is a computer generated document. No signature is required.
+  </div>
+
+</div>
+
+  </main>
+
+  <!-- Sticky Footer -->
+  <footer class="dashboard-footer">
+    &copy; 2026 &nbsp;<strong>BMS Institute of Technology &amp; Management</strong>&nbsp; &bull; &nbsp;Autonomous Institution Affiliated to VTU &nbsp;&bull;&nbsp; Official Academic Portal &nbsp;&bull;&nbsp; For grievances contact: <strong>exams@bmsit.in</strong>
+  </footer>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
