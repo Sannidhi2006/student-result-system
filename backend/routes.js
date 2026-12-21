@@ -1,9 +1,8 @@
 const express = require("express");
+const jwt = require("jsonwebtoken");
+
 const router = express.Router();
 const db = require("./db");
-
-
-// ================= LOGIN =================
 
 // LOGIN
 router.post("/login", (req, res) => {
@@ -44,8 +43,20 @@ router.post("/login", (req, res) => {
       });
     }
 
+    // Create secure login token
+    const token = jwt.sign(
+      {
+        student_id: result[0].student_id
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h"
+      }
+    );
+
     res.json({
       success: true,
+      token: token,
       student_id: result[0].student_id,
       name: result[0].name,
       usn: result[0].usn,
@@ -56,11 +67,35 @@ router.post("/login", (req, res) => {
 });
 
 
-// ================= GET STUDENT RESULT =================
-
 // GET STUDENT RESULT
-router.get("/student-result/:id", (req, res) => {
-  const student_id = req.params.id;
+router.get("/student-result", (req, res) => {
+
+  // Check Authorization header
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  // Get token
+  const token = authHeader.split(" ")[1];
+
+  let decoded;
+
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token"
+    });
+  }
+
+  // Get student ID from the verified token
+  const student_id = decoded.student_id;
 
   const query = `
     SELECT
@@ -87,6 +122,7 @@ router.get("/student-result/:id", (req, res) => {
     }
 
     let total = 0;
+
     result.forEach(r => {
       total += r.marks_obtained;
     });
@@ -105,13 +141,9 @@ router.get("/student-result/:id", (req, res) => {
 });
 
 
-// ================= TEST ROUTE =================
-
+// TEST ROUTE
 router.get("/", (req, res) => {
-
   res.send("API Working");
-
 });
-
 
 module.exports = router;
