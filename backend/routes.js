@@ -6,9 +6,22 @@ const db = require("./db");
 
 // LOGIN
 router.post("/login", (req, res) => {
-  console.log("Login data received:", req.body);
-
   const { usn, department, semester } = req.body;
+
+  const normalizedUsn = typeof usn === "string" ? usn.trim().toUpperCase() : "";
+  const normalizedDepartment = typeof department === "string"
+    ? department.trim().toUpperCase()
+    : "";
+  const normalizedSemester = Number(semester);
+
+  if (!normalizedUsn || !normalizedDepartment
+      || !Number.isInteger(normalizedSemester)
+      || normalizedSemester < 1 || normalizedSemester > 8) {
+    return res.status(400).json({
+      success: false,
+      message: "USN, department, and semester (1-8) are required"
+    });
+  }
 
   const query = `
     SELECT
@@ -25,7 +38,10 @@ router.post("/login", (req, res) => {
     AND students.semester = ?
   `;
 
-  db.query(query, [usn, department, semester], (err, result) => {
+  db.query(
+    query,
+    [normalizedUsn, normalizedDepartment, normalizedSemester],
+    (err, result) => {
     if (err) {
       console.log("Database error:", err);
       return res.status(500).json({
@@ -34,10 +50,8 @@ router.post("/login", (req, res) => {
       });
     }
 
-    console.log("Login result:", result);
-
     if (result.length === 0) {
-      return res.json({
+      return res.status(401).json({
         success: false,
         message: "Invalid details"
       });
@@ -63,7 +77,8 @@ router.post("/login", (req, res) => {
       department: result[0].dept_name,
       semester: result[0].semester
     });
-  });
+    }
+  );
 });
 
 
