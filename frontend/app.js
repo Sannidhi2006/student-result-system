@@ -272,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.innerHTML = originalBtnHTML;
       };
 
-      fetch("https://student-result-system-production-a97f.up.railway.app", {
+      fetch("/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ usn, department: dept, semester: sem }),
@@ -285,7 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
 
-          localStorage.setItem("student_id",   data.student_id);
+          localStorage.setItem("student_token", data.token);localStorage.setItem("student_id",   data.student_id);
           localStorage.setItem("student_name", data.name || "Student");
           localStorage.setItem("student_usn",  usn);
           localStorage.setItem("student_dept", dept);
@@ -306,8 +306,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const resultTable = document.getElementById("resultTable");
   if (!resultTable) return;
 
-  const student_id = localStorage.getItem("student_id");
-  if (!student_id) { window.location.href = "index.html"; return; }
+  const student_token = localStorage.getItem("student_token");
+
+if (!student_token) {
+  window.location.href = "index.html";
+  return;
+}
 
   // Populate profile banner
   const name = localStorage.getItem("student_name") || "Student";
@@ -342,7 +346,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Fetch results
-  fetch(`https://student-result-system-production-a97f.up.railway.app/student-result/${student_id}`)
+  fetch("/student-result", {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("student_token")}`
+  }
+})
     .then((res) => res.json())
     .then((data) => {
       if (!data.data || data.data.length === 0) {
@@ -446,7 +454,9 @@ document.addEventListener("DOMContentLoaded", () => {
    PRINT GRADE CARD
    ============================================================ */
 
-document.getElementById("downloadBtn").addEventListener("click", function () {
+const gradeCardPrintButton = document.getElementById("downloadBtn");
+if (gradeCardPrintButton) {
+  gradeCardPrintButton.addEventListener("click", function () {
 
     // Student details
     const name = document.getElementById("studentName")?.textContent || "---";
@@ -600,4 +610,5 @@ document.getElementById("downloadBtn").addEventListener("click", function () {
         window.print();
     }, 300);
 
-});
+  });
+}
